@@ -1,0 +1,35 @@
+services:
+  gateway:
+    build:
+      context: ../..
+      dockerfile: src/HW3/gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    networks:
+      - default
+      - backend
+    depends_on:
+      - store
+      - analyze
+
+  store:
+    build:
+      context: ../..
+      dockerfile: src/HW3/store/Dockerfile
+    expose:
+      - "8081"
+    networks:
+      - backend
+
+  analyze:
+    build:
+      context: ../..
+      dockerfile: src/HW3/analyze/Dockerfile
+    expose:
+      - "8082"
+    networks:
+      - backend
+
+networks:
+  backend:
+    internal: true
