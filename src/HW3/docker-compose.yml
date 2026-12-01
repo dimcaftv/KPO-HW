@@ -27,8 +27,14 @@ services:
     build:
       context: ../..
       dockerfile: src/HW3/analyze/Dockerfile
+    environment:
+      STORE_URL: http://store:8081
     expose:
       - "8082"
+    volumes:
+      - analyze-data:/app/data
+    depends_on:
+      - store
     networks:
       - backend
 
@@ -38,3 +44,4 @@ networks:
 
 volumes:
   store-data:
+  analyze-data:

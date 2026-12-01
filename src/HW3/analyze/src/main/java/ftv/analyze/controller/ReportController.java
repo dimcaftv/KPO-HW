@@ -1,5 +1,6 @@
 package ftv.analyze.controller;
 
+import ftv.analyze.service.ReportService;
 import ftv.common.dto.AssignmentReportsDto;
 import ftv.common.dto.BuildReportDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,18 +14,25 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/reports")
 public class ReportController {
 
-    @Operation(summary = "Analyze artifact and save build report")
+    private final ReportService reportService;
+
+    public ReportController(ReportService reportService) {
+        this.reportService = reportService;
+    }
+
+    @Operation(summary = "Compile a C submission and save build report")
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
-    public BuildReportDto create(@RequestParam String submissionId) {
-        // TODO: fetch artifact from store (GET /api/artifacts/{id}), run checks, save report
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
+    public BuildReportDto create(@RequestParam("submissionId") String submissionId) {
+        if (submissionId == null || submissionId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "submissionId must not be blank");
+        }
+        return reportService.create(submissionId);
     }
 
     @Operation(summary = "Get all build reports and summary for an assignment")
     @GetMapping("/assignment/{assignmentId}")
-    public AssignmentReportsDto getAssignmentReports(@PathVariable String assignmentId) {
-        // TODO: load reports by assignment, compute passed/failed
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
+    public AssignmentReportsDto getAssignmentReports(@PathVariable("assignmentId") String assignmentId) {
+        return reportService.getAssignmentReports(assignmentId);
     }
 }
