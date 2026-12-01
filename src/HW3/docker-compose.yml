@@ -18,6 +18,8 @@ services:
       dockerfile: src/HW3/store/Dockerfile
     expose:
       - "8081"
+    volumes:
+      - store-data:/app/data
     networks:
       - backend
 
@@ -33,3 +35,6 @@ services:
 networks:
   backend:
     internal: true
+
+volumes:
+  store-data:
