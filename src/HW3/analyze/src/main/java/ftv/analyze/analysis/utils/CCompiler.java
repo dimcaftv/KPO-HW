@@ -41,13 +41,13 @@ public class CCompiler {
             try {
                 process = builder.start();
             } catch (IOException e) {
-                throw new AnalysisException("compile", "gcc is not available: " + e.getMessage());
+                throw new AnalysisException("gcc is not available: " + e.getMessage());
             }
 
             if (!process.waitFor(TIMEOUT.toSeconds(), TimeUnit.SECONDS)) {
                 process.descendants().forEach(ProcessHandle::destroyForcibly);
                 process.destroyForcibly();
-                throw new AnalysisException("compile", "gcc timed out after " + TIMEOUT.toSeconds() + "s");
+                throw new AnalysisException("gcc timed out after " + TIMEOUT.toSeconds() + "s");
             }
 
             String log = readLog(logFile);
@@ -57,10 +57,10 @@ public class CCompiler {
             }
             return new CompileResult(false, log.isBlank() ? "gcc exit " + exitCode : "gcc exit " + exitCode + ":\n" + log);
         } catch (IOException e) {
-            throw new AnalysisException("compile", "compilation I/O error: " + e.getMessage());
+            throw new AnalysisException("compilation I/O error: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new AnalysisException("compile", "compilation interrupted");
+            throw new AnalysisException("compilation interrupted");
         } finally {
             deleteQuietly(workspace);
         }

@@ -21,18 +21,19 @@ public class CProjectAnalyzer implements ProjectAnalyzer {
     @Override
     public AnalysisResult analyze(byte[] source) {
         List<CheckResultDto> results = new ArrayList<>();
-        try {
-            for (BuildCheck check : checks) {
-                CheckResultDto result = check.run(source);
-                results.add(result);
-                if (!result.passed()) {
-                    return new AnalysisResult(BuildStatus.FAILED, List.copyOf(results));
-                }
+        for (BuildCheck check : checks) {
+            CheckResultDto result;
+            try {
+                result = check.run(source);
+            } catch (AnalysisException e) {
+                results.add(new CheckResultDto(check.name(), false, e.getMessage()));
+                return new AnalysisResult(BuildStatus.ERROR, results);
             }
-            return new AnalysisResult(BuildStatus.PASSED, List.copyOf(results));
-        } catch (AnalysisException e) {
-            results.add(new CheckResultDto(e.checkName(), false, e.getMessage()));
-            return new AnalysisResult(BuildStatus.ERROR, List.copyOf(results));
+            results.add(result);
+            if (!result.passed()) {
+                return new AnalysisResult(BuildStatus.FAILED, results);
+            }
         }
+        return new AnalysisResult(BuildStatus.PASSED, results);
     }
 }

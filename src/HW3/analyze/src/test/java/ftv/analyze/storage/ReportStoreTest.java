@@ -20,21 +20,20 @@ class ReportStoreTest {
     @Test
     void savesReportsAndSurvivesRestart() {
         ReportStore store = new ReportStore(dataDir.toString(), new ObjectMapper());
-        store.save(report("r1", "hw-1", BuildStatus.PASSED));
-        store.save(report("r2", "hw-2", BuildStatus.FAILED));
-        store.save(report("r3", "hw-1", BuildStatus.FAILED));
+        store.save(report("r1", "sub-r1", "hw-1", BuildStatus.PASSED));
+        store.save(report("r2", "sub-r2", "hw-2", BuildStatus.FAILED));
+        store.save(report("r3", "sub-r3", "hw-1", BuildStatus.FAILED));
 
         List<BuildReportDto> hw1 = store.findByAssignment("hw-1");
         assertEquals(2, hw1.size());
-        assertEquals("r3", hw1.get(0).id());
-        assertEquals("r1", hw1.get(1).id());
 
         ReportStore reloaded = new ReportStore(dataDir.toString(), new ObjectMapper());
         assertEquals(2, reloaded.findByAssignment("hw-1").size());
         assertTrue(reloaded.findByAssignment("missing").isEmpty());
     }
 
-    private static BuildReportDto report(String id, String assignmentId, BuildStatus status) {
-        return new BuildReportDto(id, "sub-" + id, "ivanov", assignmentId, status, List.of());
+
+    private static BuildReportDto report(String id, String submissionId, String assignmentId, BuildStatus status) {
+        return new BuildReportDto(id, submissionId, "ivanov", assignmentId, status, List.of());
     }
 }

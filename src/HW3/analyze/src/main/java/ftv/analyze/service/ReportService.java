@@ -25,6 +25,11 @@ public class ReportService {
     }
 
     public BuildReportDto create(String submissionId) {
+        Optional<BuildReportDto> existing = reportStore.findBySubmission(submissionId);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
         SubmissionDto submission = storeClient.getSubmission(submissionId);
         Optional<byte[]> artifact = storeClient.getArtifact(submission.artifactId());
 

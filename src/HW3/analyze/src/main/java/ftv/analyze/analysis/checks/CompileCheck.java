@@ -15,8 +15,13 @@ public class CompileCheck implements BuildCheck {
     }
 
     @Override
+    public String name() {
+        return "compile";
+    }
+
+    @Override
     public CheckResultDto run(byte[] source) {
         CCompiler.CompileResult result = compiler.compile(source);
-        return new CheckResultDto("compile", result.success(), result.details());
+        return new CheckResultDto(name(), result.success(), result.details());
     }
 }

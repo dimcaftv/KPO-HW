@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class ReportStore {
@@ -46,6 +47,10 @@ public class ReportStore {
             throw new IllegalStateException("Cannot save report " + report.id(), e);
         }
         return report;
+    }
+
+    public synchronized Optional<BuildReportDto> findBySubmission(String submissionId) {
+        return reports.stream().filter(report -> report.submissionId().equals(submissionId)).findFirst();
     }
 
     public synchronized List<BuildReportDto> findByAssignment(String assignmentId) {
