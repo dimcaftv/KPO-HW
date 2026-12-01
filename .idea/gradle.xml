@@ -14,6 +14,7 @@
             <option value="$PROJECT_DIR$/src/HW2" />
             <option value="$PROJECT_DIR$/src/HW3" />
             <option value="$PROJECT_DIR$/src/HW3/analyze" />
+            <option value="$PROJECT_DIR$/src/HW3/common" />
             <option value="$PROJECT_DIR$/src/HW3/gateway" />
             <option value="$PROJECT_DIR$/src/HW3/store" />
           </set>
