@@ -10,3 +10,13 @@ store:
 
 analyze:
   base-url: ${ANALYZE_URL:http://localhost:8082}
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: gateway
+        url: /v3/api-docs
+      - name: store
+        url: /api-docs/store
+      - name: analyze
+        url: /api-docs/analyze

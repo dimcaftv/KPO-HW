@@ -1,6 +1,7 @@
 package ftv.gateway.controller;
 
 import ftv.gateway.client.AnalyzeClient;
+import ftv.gateway.client.StoreClient;
 import ftv.gateway.service.SubmissionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest({SubmissionController.class, AssignmentController.class})
+@WebMvcTest({SubmissionController.class, AssignmentController.class, OpenApiDocsController.class})
 class GatewayApiTest {
 
     @Autowired
@@ -30,6 +31,9 @@ class GatewayApiTest {
 
     @MockitoBean
     private AnalyzeClient analyzeClient;
+
+    @MockitoBean
+    private StoreClient storeClient;
 
     @Test
     void rejectsSubmissionWithoutFileAsProblemDetail() throws Exception {
@@ -75,5 +79,15 @@ class GatewayApiTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("Analyze is unavailable"));
+    }
+
+    @Test
+    void proxiesStoreOpenApiDocument() throws Exception {
+        when(storeClient.openApiDocs()).thenReturn("{\"openapi\":\"3.1.0\"}");
+
+        mockMvc.perform(get("/api-docs/store"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("{\"openapi\":\"3.1.0\"}"));
     }
 }

@@ -46,4 +46,22 @@ public class StoreClient {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Store is unavailable", e);
         }
     }
+
+    public String openApiDocs() {
+        try {
+            String docs = restClient.get()
+                    .uri("/v3/api-docs")
+                    .retrieve()
+                    .body(String.class);
+            if (docs == null) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Store returned empty OpenAPI document");
+            }
+            return docs;
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Store error: HTTP " + e.getStatusCode().value(), e);
+        } catch (RestClientException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Store is unavailable", e);
+        }
+    }
 }

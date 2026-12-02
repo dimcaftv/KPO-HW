@@ -56,4 +56,22 @@ public class AnalyzeClient {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Analyze is unavailable", e);
         }
     }
+
+    public String openApiDocs() {
+        try {
+            String docs = restClient.get()
+                    .uri("/v3/api-docs")
+                    .retrieve()
+                    .body(String.class);
+            if (docs == null) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Analyze returned empty OpenAPI document");
+            }
+            return docs;
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Analyze error: HTTP " + e.getStatusCode().value(), e);
+        } catch (RestClientException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Analyze is unavailable", e);
+        }
+    }
 }
