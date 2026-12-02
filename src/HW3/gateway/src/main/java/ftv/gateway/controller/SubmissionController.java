@@ -1,6 +1,7 @@
 package ftv.gateway.controller;
 
 import ftv.common.dto.BuildReportDto;
+import ftv.gateway.service.SubmissionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
@@ -14,7 +15,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/submissions")
 public class SubmissionController {
 
-    @Operation(summary = "Save artifact, run analysis and return submission with build report")
+    private final SubmissionService submissionService;
+
+    public SubmissionController(SubmissionService submissionService) {
+        this.submissionService = submissionService;
+    }
+
+    @Operation(summary = "Save artifact, run analysis and return build report")
     @PostMapping(path = "/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public BuildReportDto submit(
@@ -22,7 +29,10 @@ public class SubmissionController {
             @RequestParam("assignmentId") String assignmentId,
             @RequestPart("file") MultipartFile file
     ) {
-        // TODO: store (POST /api/submissions/save) -> analyze (POST /api/reports/create) -> BuildReportDto
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
+        if (studentId.isBlank() || assignmentId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "studentId and assignmentId must not be blank");
+        }
+        return submissionService.submit(studentId.strip(), assignmentId.strip(), file);
     }
 }

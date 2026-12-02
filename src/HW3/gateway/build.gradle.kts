@@ -15,6 +15,7 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.springframework.boot:spring-boot-starter-test:4.1.1")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test:4.1.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
