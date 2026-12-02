@@ -1,9 +1,10 @@
 package ftv.analyze.service;
 
-import ftv.analyze.analysis.AnalysisResult;
 import ftv.analyze.analysis.ProjectAnalyzer;
 import ftv.analyze.client.StoreClient;
-import ftv.analyze.storage.ReportStore;
+import ftv.analyze.models.AnalysisResult;
+import ftv.analyze.models.ReportsList;
+import ftv.analyze.repositories.ReportsRepository;
 import ftv.common.dto.*;
 import org.springframework.stereotype.Service;
 
@@ -16,55 +17,55 @@ public class ReportService {
 
     private final StoreClient storeClient;
     private final ProjectAnalyzer analyzer;
-    private final ReportStore reportStore;
+    private final ReportsRepository reportsRepository;
+    private final ReportsList reports;
 
-    public ReportService(StoreClient storeClient, ProjectAnalyzer analyzer, ReportStore reportStore) {
+    public ReportService(StoreClient storeClient, ProjectAnalyzer analyzer, ReportsRepository reportsRepository) {
         this.storeClient = storeClient;
         this.analyzer = analyzer;
-        this.reportStore = reportStore;
+        this.reportsRepository = reportsRepository;
+
+        reports = reportsRepository.load();
+    }
+
+    public static BuildReportDto createReport(SubmissionDto submission, AnalysisResult analysisResult) {
+        return new BuildReportDto(
+                UUID.randomUUID().toString(),
+                submission.id(),
+                submission.studentId(),
+                submission.assignmentId(),
+                analysisResult.status(),
+                analysisResult.checks()
+        );
     }
 
     public BuildReportDto create(String submissionId) {
-        Optional<BuildReportDto> existing = reportStore.findBySubmission(submissionId);
-        if (existing.isPresent()) {
-            return existing.get();
-        }
-
         SubmissionDto submission = storeClient.getSubmission(submissionId);
         Optional<byte[]> artifact = storeClient.getArtifact(submission.artifactId());
 
-        BuildReportDto report;
-        if (artifact.isEmpty()) {
-            report = new BuildReportDto(
-                    UUID.randomUUID().toString(),
-                    submissionId,
-                    submission.studentId(),
-                    submission.assignmentId(),
-                    BuildStatus.ERROR,
-                    List.of(new CheckResultDto("artifact", false,
-                            "artifact not found: " + submission.artifactId())));
-        } else {
-            AnalysisResult result = analyzer.analyze(artifact.get());
-            report = new BuildReportDto(
-                    UUID.randomUUID().toString(),
-                    submissionId,
-                    submission.studentId(),
-                    submission.assignmentId(),
-                    result.status(),
-                    result.checks());
-        }
-        return reportStore.save(report);
+        AnalysisResult result = new AnalysisResult(BuildStatus.ERROR,
+                List.of(new CheckResultDto("artifact", false, "artifact not found: " + submission.artifactId())));
+        if (artifact.isPresent())
+            result = analyzer.analyze(artifact.get());
+
+        BuildReportDto report = createReport(submission, result);
+
+        reports.addReport(report);
+        reportsRepository.save(reports);
+
+        return report;
     }
 
     public AssignmentReportsDto getAssignmentReports(String assignmentId) {
-        List<BuildReportDto> reports = reportStore.findByAssignment(assignmentId);
-        long passed = reports.stream()
+        List<BuildReportDto> assignmentReports = reports.findByAssignment(assignmentId);
+        long passed = assignmentReports.stream()
                 .filter(report -> report.status() == BuildStatus.PASSED)
                 .count();
-        double passedRatio = reports.isEmpty() ? 0.0 : (double) passed / reports.size();
+        double passedRatio = assignmentReports.isEmpty() ? 0.0 : (double) passed / assignmentReports.size();
+
         return new AssignmentReportsDto(
                 assignmentId,
-                new AssignmentReportsMetadataDto(reports.size(), passedRatio),
-                reports);
+                new AssignmentReportsMetadataDto(assignmentReports.size(), passedRatio),
+                assignmentReports);
     }
 }

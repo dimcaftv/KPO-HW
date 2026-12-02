@@ -1,4 +1,4 @@
-package ftv.analyze.analysis;
+package ftv.analyze.models;
 
 import ftv.common.dto.BuildStatus;
 import ftv.common.dto.CheckResultDto;

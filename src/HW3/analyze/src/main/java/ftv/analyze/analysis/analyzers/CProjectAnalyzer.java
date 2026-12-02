@@ -1,7 +1,11 @@
-package ftv.analyze.analysis;
+package ftv.analyze.analysis.analyzers;
 
+import ftv.analyze.analysis.AnalysisException;
+import ftv.analyze.analysis.BuildCheck;
+import ftv.analyze.analysis.ProjectAnalyzer;
 import ftv.analyze.analysis.checks.CompileCheck;
 import ftv.analyze.analysis.checks.SourceCheck;
+import ftv.analyze.models.AnalysisResult;
 import ftv.common.dto.BuildStatus;
 import ftv.common.dto.CheckResultDto;
 import org.springframework.stereotype.Component;
