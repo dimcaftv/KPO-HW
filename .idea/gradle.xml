@@ -5,13 +5,18 @@
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
-        <option name="gradleHome" value="" />
+        <option name="gradleJvm" value="azul-25" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/src" />
             <option value="$PROJECT_DIR$/src/HW1" />
             <option value="$PROJECT_DIR$/src/HW2" />
+            <option value="$PROJECT_DIR$/src/HW3" />
+            <option value="$PROJECT_DIR$/src/HW3/analyze" />
+            <option value="$PROJECT_DIR$/src/HW3/common" />
+            <option value="$PROJECT_DIR$/src/HW3/gateway" />
+            <option value="$PROJECT_DIR$/src/HW3/store" />
           </set>
         </option>
       </GradleProjectSettings>

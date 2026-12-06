@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: store
+
+server:
+  port: 8081
+
+store:
+  data-dir: ${STORE_DATA_DIR:data}

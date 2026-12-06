@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: analyze
+
+server:
+  port: 8082
+
+store:
+  base-url: ${STORE_URL:http://localhost:8081}
+
+analyze:
+  data-dir: ${ANALYZE_DATA_DIR:data}
