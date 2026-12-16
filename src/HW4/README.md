@@ -131,6 +131,9 @@ Docker нужны поднятые PostgreSQL и Kafka (см. `application.yml`,
 - **Payments Service — реализован:** счета (создание/пополнение/баланс), Flyway-миграции,
   transactional inbox + outbox, Kafka consumer `order.payment.request`, outbox-релей в
   `order.payment.result`, идемпотентное списание с атомарным CAS по балансу.
-- **Gateway — проксирование `/api/accounts/**` в Payments Service** с пробросом кодов ошибок.
-- **Orders Service — пока каркас:** stub-контроллеры (возвращают `501 Not Implemented`),
-  логика outbox/обработки результата оплаты реализуется следующим шагом.
+- **Orders Service — реализован:** создание/список/статус заказов, Flyway-миграции,
+  transactional outbox (заказ и задача на оплату в одной транзакции), outbox-релей в
+  `order.payment.request`, Kafka consumer `order.payment.result` с идемпотентным обновлением
+  статуса (`FINISHED`/`CANCELLED`).
+- **Gateway — проксирование `/api/accounts/**` в Payments Service и `/api/orders/**` в Orders
+  Service** с пробросом кодов ошибок.
