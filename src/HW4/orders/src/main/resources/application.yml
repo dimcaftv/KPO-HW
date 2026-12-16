@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: orders
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orders}
+    username: ${DB_USER:orders}
+    password: ${DB_PASSWORD:orders}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: orders-service
+      auto-offset-reset: earliest
+
+server:
+  port: 8081

@@ -17,6 +17,11 @@
             <option value="$PROJECT_DIR$/src/HW3/common" />
             <option value="$PROJECT_DIR$/src/HW3/gateway" />
             <option value="$PROJECT_DIR$/src/HW3/store" />
+            <option value="$PROJECT_DIR$/src/HW4" />
+            <option value="$PROJECT_DIR$/src/HW4/common" />
+            <option value="$PROJECT_DIR$/src/HW4/gateway" />
+            <option value="$PROJECT_DIR$/src/HW4/orders" />
+            <option value="$PROJECT_DIR$/src/HW4/payments" />
           </set>
         </option>
       </GradleProjectSettings>
