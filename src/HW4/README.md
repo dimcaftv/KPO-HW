@@ -46,11 +46,11 @@
 
 ### Orders Service (`/api/orders`)
 
-| Метод  | Путь                    | Тело/параметры                      | Ответ                         |
-|--------|-------------------------|-------------------------------------|-------------------------------|
-| `POST` | `/api/orders`           | `{"userId","amount","description"}` | `201` `OrderDto` (status=NEW) |
-| `GET`  | `/api/orders?userId=u1` | query `userId`                      | `200` `OrderDto[]`            |
-| `GET`  | `/api/orders/{orderId}` | —                                   | `200` `OrderDto`              |
+| Метод  | Путь                              | Тело/параметры                      | Ответ                         |
+|--------|-----------------------------------|-------------------------------------|-------------------------------|
+| `POST` | `/api/orders`                     | `{"userId","amount","description"}` | `201` `OrderDto` (status=NEW) |
+| `GET`  | `/api/orders?userId=u1`           | query `userId`                      | `200` `OrderDto[]`            |
+| `GET`  | `/api/orders/{orderId}?userId=u1` | query `userId`                      | `200` `OrderDto`              |
 
 `OrderDto = { "id", "userId", "amount", "description", "status" }`,
 `status ∈ { NEW, FINISHED, CANCELLED }`.
@@ -67,7 +67,7 @@
 | `order.payment.result`  | Payments → Orders           | `{"orderId","userId","result","reason"}` |
 
 - `result ∈ { SUCCESS, FAIL }`.
-- `reason` — причина неудачи (`NO_ACCOUNT`, `INSUFFICIENT_FUNDS`), `null` при успехе.
+- `reason` — причина неудачи (`NO_ACCOUNT`, `INSUFFICIENT_FUNDS`, `INVALID_AMOUNT`), `null` при успехе.
 - **Ключ сообщения = `orderId`** — это ключ дедупликации/идемпотентности.
 
 ### Сценарий создания заказа и автооплаты
@@ -94,6 +94,8 @@
   дубль сообщения обрабатывается повторно, но деньги за заказ списываются не более одного раза.
 - **Transactional Outbox (Orders)** — запись заказа и задачи на оплату атомарны; отправка в
   Kafka отделена от бизнес-транзакции, поэтому сообщение не теряется и не появляется «лишний» раз.
+  Outbox-релей захватывает строки по одной с lease (`locked_until`) и отправляет их вне транзакции БД;
+  при сбое строка освобождается для повтора и не блокирует остальные сообщения.
 - **Transactional Inbox + Outbox (Payments)** — получение задачи, её обработка и запись ответного
   события связаны с транзакциями БД; offset в Kafka чекпоинтится, но бизнес-эффект идемпотентен.
 - **Корректность баланса при параллельных операциях** — атомарное условное списание

@@ -1,6 +1,7 @@
 package ftv.market.orders.service;
 
 import ftv.market.common.dto.OrderStatus;
+import ftv.market.common.messaging.PaymentFailureReason;
 import ftv.market.common.messaging.PaymentResult;
 import ftv.market.common.messaging.PaymentResultMessage;
 import ftv.market.orders.repository.OrderRepository;
@@ -22,7 +23,8 @@ class PaymentResultServiceTest {
 
     @Test
     void cancelsOrderOnFail() {
-        service.process(new PaymentResultMessage("o2", "u1", PaymentResult.FAIL, "INSUFFICIENT_FUNDS"));
+        service.process(new PaymentResultMessage(
+                "o2", "u1", PaymentResult.FAIL, PaymentFailureReason.INSUFFICIENT_FUNDS));
 
         verify(orders).finishIfNew("o2", "u1", OrderStatus.CANCELLED);
     }

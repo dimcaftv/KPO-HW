@@ -1,9 +1,8 @@
 package ftv.market.payments.service;
 
-import ftv.market.common.messaging.PaymentRequestMessage;
-import ftv.market.common.messaging.PaymentResult;
-import ftv.market.common.messaging.PaymentResultMessage;
-import ftv.market.common.messaging.Topics;
+import ftv.market.common.messaging.*;
+import ftv.market.common.money.InvalidMoneyException;
+import ftv.market.common.money.Money;
 import ftv.market.payments.repository.AccountRepository;
 import ftv.market.payments.repository.InboxRepository;
 import ftv.market.payments.repository.OutboxRepository;
@@ -55,16 +54,19 @@ public class PaymentProcessingService {
         }
 
         PaymentResult result;
-        String reason;
-        if (!isValidAmount(message.amount())) {
+        PaymentFailureReason reason;
+        Money amount = parsePositiveAmount(message.amount());
+        if (amount == null) {
             result = PaymentResult.FAIL;
-            reason = "INVALID_AMOUNT";
-        } else if (accounts.debit(message.userId(), message.amount())) {
+            reason = PaymentFailureReason.INVALID_AMOUNT;
+        } else if (accounts.debit(message.userId(), amount)) {
             result = PaymentResult.SUCCESS;
             reason = null;
         } else {
             result = PaymentResult.FAIL;
-            reason = accounts.exists(message.userId()) ? "INSUFFICIENT_FUNDS" : "NO_ACCOUNT";
+            reason = accounts.exists(message.userId())
+                    ? PaymentFailureReason.INSUFFICIENT_FUNDS
+                    : PaymentFailureReason.NO_ACCOUNT;
         }
 
         PaymentResultMessage resultMessage = new PaymentResultMessage(
@@ -73,10 +75,12 @@ public class PaymentProcessingService {
                 objectMapper.writeValueAsString(resultMessage));
     }
 
-    private static boolean isValidAmount(BigDecimal amount) {
-        return amount != null
-                && amount.signum() > 0
-                && amount.stripTrailingZeros().scale() <= 2;
+    private static Money parsePositiveAmount(BigDecimal amount) {
+        try {
+            return Money.positive(amount);
+        } catch (InvalidMoneyException e) {
+            return null;
+        }
     }
 
     private static boolean isBlank(String value) {

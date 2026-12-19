@@ -2,6 +2,7 @@ package ftv.market.orders.repository;
 
 import ftv.market.common.dto.OrderDto;
 import ftv.market.common.dto.OrderStatus;
+import ftv.market.common.money.Money;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -24,11 +25,11 @@ public class OrderRepository {
         );
     }
 
-    public Optional<OrderDto> findById(String id) {
+    public Optional<OrderDto> findByIdAndUserId(String id, String userId) {
         return jdbc.query(
-                "SELECT id, user_id, amount, description, status FROM orders WHERE id = ?",
+                "SELECT id, user_id, amount, description, status FROM orders WHERE id = ? AND user_id = ?",
                 OrderRepository::mapRow,
-                id
+                id, userId
         ).stream().findFirst();
     }
 
@@ -57,7 +58,7 @@ public class OrderRepository {
         return new OrderDto(
                 rs.getString("id"),
                 rs.getString("user_id"),
-                rs.getBigDecimal("amount"),
+                new Money(rs.getBigDecimal("amount")).value(),
                 rs.getString("description"),
                 OrderStatus.valueOf(rs.getString("status"))
         );

@@ -1,9 +1,9 @@
 package ftv.market.payments.repository;
 
+import ftv.market.common.money.Money;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,19 +20,19 @@ public class AccountRepository {
         jdbc.update("INSERT INTO accounts (user_id, balance) VALUES (?, 0)", userId);
     }
 
-    public Optional<BigDecimal> findBalance(String userId) {
+    public Optional<Money> findBalance(String userId) {
         return jdbc.query(
                 "SELECT balance FROM accounts WHERE user_id = ?",
-                (rs, rowNum) -> rs.getBigDecimal(1),
+                (rs, rowNum) -> new Money(rs.getBigDecimal(1)),
                 userId
         ).stream().findFirst();
     }
 
-    public Optional<BigDecimal> topUp(String userId, BigDecimal amount) {
-        List<BigDecimal> rows = jdbc.query(
+    public Optional<Money> topUp(String userId, Money amount) {
+        List<Money> rows = jdbc.query(
                 "UPDATE accounts SET balance = balance + ? WHERE user_id = ? RETURNING balance",
-                (rs, rowNum) -> rs.getBigDecimal(1),
-                amount, userId
+                (rs, rowNum) -> new Money(rs.getBigDecimal(1)),
+                amount.value(), userId
         );
         return rows.stream().findFirst();
     }
@@ -41,10 +41,10 @@ public class AccountRepository {
      * Atomic compare-and-swap debit: succeeds only when the account exists and
      * has enough funds. Concurrent debits can never make the balance negative.
      */
-    public boolean debit(String userId, BigDecimal amount) {
+    public boolean debit(String userId, Money amount) {
         int updated = jdbc.update(
                 "UPDATE accounts SET balance = balance - ? WHERE user_id = ? AND balance >= ?",
-                amount, userId, amount
+                amount.value(), userId, amount.value()
         );
         return updated == 1;
     }

@@ -47,9 +47,9 @@ public class OrdersClient {
                 .body(ORDER_LIST));
     }
 
-    public OrderDto get(String orderId) {
+    public OrderDto get(String orderId, String userId) {
         return execute(() -> restClient.get()
-                .uri("/api/orders/{orderId}", orderId)
+                .uri("/api/orders/{orderId}?userId={userId}", orderId, userId)
                 .retrieve()
                 .body(OrderDto.class));
     }

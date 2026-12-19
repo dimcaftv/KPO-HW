@@ -1,6 +1,9 @@
 package ftv.market.payments.service;
 
 import ftv.market.common.dto.AccountDto;
+import ftv.market.common.money.InvalidMoneyException;
+import ftv.market.common.money.Money;
+import ftv.market.common.user.InvalidUserIdException;
 import ftv.market.payments.repository.AccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DuplicateKeyException;
@@ -39,33 +42,34 @@ class AccountServiceTest {
 
     @Test
     void rejectsBlankUserId() {
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> service.create(" "));
+        assertThrows(InvalidUserIdException.class, () -> service.create(" "));
 
-        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
         verifyNoInteractions(accounts);
     }
 
     @Test
     void topsUpAccount() {
-        when(accounts.topUp("u1", new BigDecimal("50.00")))
-                .thenReturn(Optional.of(new BigDecimal("150.00")));
+        when(accounts.topUp("u1", new Money(new BigDecimal("50.00"))))
+                .thenReturn(Optional.of(new Money(new BigDecimal("150.00"))));
 
         AccountDto dto = service.topUp("u1", new BigDecimal("50"));
 
         assertEquals(new BigDecimal("150.00"), dto.balance());
-        verify(accounts).topUp("u1", new BigDecimal("50.00"));
+        verify(accounts).topUp("u1", new Money(new BigDecimal("50.00")));
     }
 
     @Test
     void rejectsNonPositiveAmount() {
-        assertBadRequest(() -> service.topUp("u1", BigDecimal.ZERO));
-        assertBadRequest(() -> service.topUp("u1", new BigDecimal("-5")));
+        assertInvalidMoney(() -> service.topUp("u1", null));
+        assertInvalidMoney(() -> service.topUp("u1", BigDecimal.ZERO));
+        assertInvalidMoney(() -> service.topUp("u1", new BigDecimal("-5")));
         verifyNoInteractions(accounts);
     }
 
     @Test
-    void rejectsAmountWithTooManyDecimals() {
-        assertBadRequest(() -> service.topUp("u1", new BigDecimal("1.005")));
+    void rejectsAmountWithTooManyDecimalsOrTooLarge() {
+        assertInvalidMoney(() -> service.topUp("u1", new BigDecimal("1.005")));
+        assertInvalidMoney(() -> service.topUp("u1", new BigDecimal("100000000000000000")));
         verifyNoInteractions(accounts);
     }
 
@@ -78,8 +82,7 @@ class AccountServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
     }
 
-    private static void assertBadRequest(org.junit.jupiter.api.function.Executable action) {
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, action);
-        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+    private static void assertInvalidMoney(org.junit.jupiter.api.function.Executable action) {
+        assertThrows(InvalidMoneyException.class, action);
     }
 }

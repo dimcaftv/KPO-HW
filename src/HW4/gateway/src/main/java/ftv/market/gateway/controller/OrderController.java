@@ -36,7 +36,7 @@ public class OrderController {
 
     @Operation(summary = "Get the order status")
     @GetMapping("/{orderId}")
-    public OrderDto get(@PathVariable String orderId) {
-        return ordersClient.get(orderId);
+    public OrderDto get(@PathVariable String orderId, @RequestParam String userId) {
+        return ordersClient.get(orderId, userId);
     }
 }

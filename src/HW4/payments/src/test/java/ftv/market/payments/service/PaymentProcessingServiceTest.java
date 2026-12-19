@@ -1,9 +1,7 @@
 package ftv.market.payments.service;
 
-import ftv.market.common.messaging.PaymentRequestMessage;
-import ftv.market.common.messaging.PaymentResult;
-import ftv.market.common.messaging.PaymentResultMessage;
-import ftv.market.common.messaging.Topics;
+import ftv.market.common.messaging.*;
+import ftv.market.common.money.Money;
 import ftv.market.payments.repository.AccountRepository;
 import ftv.market.payments.repository.InboxRepository;
 import ftv.market.payments.repository.OutboxRepository;
@@ -31,11 +29,11 @@ class PaymentProcessingServiceTest {
     @Test
     void debitsOnceAndPublishesSuccess() {
         when(inbox.tryInsert(eq("o1"), anyString())).thenReturn(true);
-        when(accounts.debit(eq("u1"), any(BigDecimal.class))).thenReturn(true);
+        when(accounts.debit(eq("u1"), any(Money.class))).thenReturn(true);
 
         service.process(new PaymentRequestMessage("o1", "u1", new BigDecimal("100.00")));
 
-        verify(accounts).debit("u1", new BigDecimal("100.00"));
+        verify(accounts).debit("u1", new Money(new BigDecimal("100.00")));
         PaymentResultMessage result = captureResult("o1");
         assertEquals(PaymentResult.SUCCESS, result.result());
         assertNull(result.reason());
@@ -55,27 +53,27 @@ class PaymentProcessingServiceTest {
     @Test
     void failsWhenInsufficientFunds() {
         when(inbox.tryInsert(eq("o1"), anyString())).thenReturn(true);
-        when(accounts.debit(eq("u1"), any(BigDecimal.class))).thenReturn(false);
+        when(accounts.debit(eq("u1"), any(Money.class))).thenReturn(false);
         when(accounts.exists("u1")).thenReturn(true);
 
         service.process(new PaymentRequestMessage("o1", "u1", new BigDecimal("100.00")));
 
         PaymentResultMessage result = captureResult("o1");
         assertEquals(PaymentResult.FAIL, result.result());
-        assertEquals("INSUFFICIENT_FUNDS", result.reason());
+        assertEquals(PaymentFailureReason.INSUFFICIENT_FUNDS, result.reason());
     }
 
     @Test
     void failsWhenNoAccount() {
         when(inbox.tryInsert(eq("o1"), anyString())).thenReturn(true);
-        when(accounts.debit(eq("u1"), any(BigDecimal.class))).thenReturn(false);
+        when(accounts.debit(eq("u1"), any(Money.class))).thenReturn(false);
         when(accounts.exists("u1")).thenReturn(false);
 
         service.process(new PaymentRequestMessage("o1", "u1", new BigDecimal("100.00")));
 
         PaymentResultMessage result = captureResult("o1");
         assertEquals(PaymentResult.FAIL, result.result());
-        assertEquals("NO_ACCOUNT", result.reason());
+        assertEquals(PaymentFailureReason.NO_ACCOUNT, result.reason());
     }
 
     @Test
@@ -87,7 +85,7 @@ class PaymentProcessingServiceTest {
         verifyNoInteractions(accounts);
         PaymentResultMessage result = captureResult("o1");
         assertEquals(PaymentResult.FAIL, result.result());
-        assertEquals("INVALID_AMOUNT", result.reason());
+        assertEquals(PaymentFailureReason.INVALID_AMOUNT, result.reason());
     }
 
     @Test

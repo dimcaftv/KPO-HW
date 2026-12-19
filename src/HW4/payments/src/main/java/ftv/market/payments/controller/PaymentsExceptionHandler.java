@@ -1,5 +1,7 @@
 package ftv.market.payments.controller;
 
+import ftv.market.common.money.InvalidMoneyException;
+import ftv.market.common.user.InvalidUserIdException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,6 +14,11 @@ public class PaymentsExceptionHandler {
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ProblemDetail> onResponseStatus(ResponseStatusException e) {
         return problem(e.getStatusCode(), e.getReason());
+    }
+
+    @ExceptionHandler({InvalidMoneyException.class, InvalidUserIdException.class})
+    public ResponseEntity<ProblemDetail> onInvalidInput(RuntimeException e) {
+        return problem(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

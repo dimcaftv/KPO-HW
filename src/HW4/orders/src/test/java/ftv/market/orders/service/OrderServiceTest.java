@@ -5,6 +5,8 @@ import ftv.market.common.dto.OrderDto;
 import ftv.market.common.dto.OrderStatus;
 import ftv.market.common.messaging.PaymentRequestMessage;
 import ftv.market.common.messaging.Topics;
+import ftv.market.common.money.InvalidMoneyException;
+import ftv.market.common.user.InvalidUserIdException;
 import ftv.market.orders.repository.OrderRepository;
 import ftv.market.orders.repository.OutboxRepository;
 import org.junit.jupiter.api.Test;
@@ -50,25 +52,38 @@ class OrderServiceTest {
     @Test
     void rejectsInvalidCreateRequests() {
         assertBadRequest(() -> service.create(null));
-        assertBadRequest(() -> service.create(new CreateOrderRequest(" ", new BigDecimal("10"), "x")));
-        assertBadRequest(() -> service.create(new CreateOrderRequest("u1", BigDecimal.ZERO, "x")));
-        assertBadRequest(() -> service.create(new CreateOrderRequest("u1", new BigDecimal("1.005"), "x")));
+        assertInvalidUserId(() -> service.create(new CreateOrderRequest(" ", new BigDecimal("10"), "x")));
+        assertInvalidMoney(() -> service.create(new CreateOrderRequest("u1", null, "x")));
+        assertInvalidMoney(() -> service.create(new CreateOrderRequest("u1", BigDecimal.ZERO, "x")));
+        assertInvalidMoney(() -> service.create(new CreateOrderRequest("u1", new BigDecimal("1.005"), "x")));
+        assertInvalidMoney(() -> service.create(
+                new CreateOrderRequest("u1", new BigDecimal("100000000000000000"), "x")));
         verifyNoInteractions(orders, outbox);
     }
 
     @Test
     void rejectsBlankUserIdOnList() {
-        assertBadRequest(() -> service.list(" "));
+        assertInvalidUserId(() -> service.list(" "));
         verifyNoInteractions(orders);
     }
 
     @Test
     void returnsNotFoundWhenOrderMissing() {
-        when(orders.findById("o9")).thenReturn(Optional.empty());
+        when(orders.findByIdAndUserId("o9", "u1")).thenReturn(Optional.empty());
 
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> service.get("o9"));
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> service.get("o9", "u1"));
 
         assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
+    }
+
+    @Test
+    void returnsNotFoundWhenOrderBelongsToAnotherUser() {
+        when(orders.findByIdAndUserId("o1", "u2")).thenReturn(Optional.empty());
+
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> service.get("o1", "u2"));
+
+        assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
+        verify(orders).findByIdAndUserId("o1", "u2");
     }
 
     @Test
@@ -83,5 +98,13 @@ class OrderServiceTest {
     private static void assertBadRequest(org.junit.jupiter.api.function.Executable action) {
         ResponseStatusException e = assertThrows(ResponseStatusException.class, action);
         assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+    }
+
+    private static void assertInvalidMoney(org.junit.jupiter.api.function.Executable action) {
+        assertThrows(InvalidMoneyException.class, action);
+    }
+
+    private static void assertInvalidUserId(org.junit.jupiter.api.function.Executable action) {
+        assertThrows(InvalidUserIdException.class, action);
     }
 }
