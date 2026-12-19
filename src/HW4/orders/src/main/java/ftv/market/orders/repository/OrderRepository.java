@@ -2,7 +2,7 @@ package ftv.market.orders.repository;
 
 import ftv.market.common.dto.OrderDto;
 import ftv.market.common.dto.OrderStatus;
-import ftv.market.common.money.Money;
+import ftv.market.common.model.Money;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -42,10 +42,6 @@ public class OrderRepository {
         );
     }
 
-    /**
-     * Idempotent status transition: only the first result for an order changes
-     * it from NEW, duplicate or late payment results are ignored.
-     */
     public boolean finishIfNew(String orderId, String userId, OrderStatus status) {
         int updated = jdbc.update(
                 "UPDATE orders SET status = ? WHERE id = ? AND user_id = ? AND status = 'NEW'",

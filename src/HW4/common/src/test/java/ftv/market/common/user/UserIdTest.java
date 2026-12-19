@@ -1,5 +1,7 @@
 package ftv.market.common.user;
 
+import ftv.market.common.exceptions.InvalidUserIdException;
+import ftv.market.common.model.UserId;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

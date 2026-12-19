@@ -11,7 +11,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.function.Supplier;
 
@@ -19,11 +18,9 @@ import java.util.function.Supplier;
 public class PaymentsClient {
 
     private final RestClient restClient;
-    private final ObjectMapper objectMapper;
 
-    public PaymentsClient(@Qualifier("paymentsRestClient") RestClient restClient, ObjectMapper objectMapper) {
+    public PaymentsClient(@Qualifier("paymentsRestClient") RestClient restClient) {
         this.restClient = restClient;
-        this.objectMapper = objectMapper;
     }
 
     public AccountDto create(CreateAccountRequest request) {
@@ -67,16 +64,10 @@ public class PaymentsClient {
     }
 
     private String errorDetail(RestClientResponseException e) {
-        try {
-            ErrorBody body = objectMapper.readValue(e.getResponseBodyAsString(), ErrorBody.class);
-            if (body != null && body.detail() != null && !body.detail().isBlank()) {
-                return body.detail();
-            }
-        } catch (Exception ignored) {
+        String response = e.getResponseBodyAsString();
+        if (response.isBlank()) {
+            return "Payments error: HTTP " + e.getStatusCode().value();
         }
-        return "Payments error: HTTP " + e.getStatusCode().value();
-    }
-
-    private record ErrorBody(String detail) {
+        return response;
     }
 }

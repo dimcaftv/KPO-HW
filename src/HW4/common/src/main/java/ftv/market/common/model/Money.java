@@ -1,11 +1,10 @@
-package ftv.market.common.money;
+package ftv.market.common.model;
+
+import ftv.market.common.exceptions.InvalidMoneyException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * Non-negative monetary amount matching the database NUMERIC(19, 2) constraint.
- */
 public record Money(BigDecimal value) {
 
     public static final int SCALE = 2;

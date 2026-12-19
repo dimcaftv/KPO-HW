@@ -5,8 +5,8 @@ import ftv.market.common.dto.OrderDto;
 import ftv.market.common.dto.OrderStatus;
 import ftv.market.common.messaging.PaymentRequestMessage;
 import ftv.market.common.messaging.Topics;
-import ftv.market.common.money.Money;
-import ftv.market.common.user.UserId;
+import ftv.market.common.model.Money;
+import ftv.market.common.model.UserId;
 import ftv.market.orders.repository.OrderRepository;
 import ftv.market.orders.repository.OutboxRepository;
 import org.springframework.http.HttpStatus;
@@ -31,10 +31,6 @@ public class OrderService {
         this.objectMapper = objectMapper;
     }
 
-    /**
-     * Creates the order and the payment task in the same transaction
-     * (transactional outbox, part 1).
-     */
     @Transactional
     public OrderDto create(CreateOrderRequest request) {
         if (request == null) {

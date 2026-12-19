@@ -1,9 +1,9 @@
 package ftv.market.payments.service;
 
 import ftv.market.common.dto.AccountDto;
-import ftv.market.common.money.InvalidMoneyException;
-import ftv.market.common.money.Money;
-import ftv.market.common.user.InvalidUserIdException;
+import ftv.market.common.exceptions.InvalidMoneyException;
+import ftv.market.common.exceptions.InvalidUserIdException;
+import ftv.market.common.model.Money;
 import ftv.market.payments.repository.AccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DuplicateKeyException;

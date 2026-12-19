@@ -1,7 +1,7 @@
 package ftv.market.payments.service;
 
 import ftv.market.common.messaging.*;
-import ftv.market.common.money.Money;
+import ftv.market.common.model.Money;
 import ftv.market.payments.repository.AccountRepository;
 import ftv.market.payments.repository.InboxRepository;
 import ftv.market.payments.repository.OutboxRepository;

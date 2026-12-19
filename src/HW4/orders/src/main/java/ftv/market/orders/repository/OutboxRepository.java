@@ -31,7 +31,7 @@ public class OutboxRepository {
                         + "WHERE sent_at IS NULL AND (locked_until IS NULL OR locked_until <= now()) "
                         + "ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED) "
                         + "RETURNING id, topic, message_key, payload",
-                (rs, rowNum) -> new OutboxMessage(
+                (rs, n) -> new OutboxMessage(
                         rs.getLong("id"),
                         rs.getString("topic"),
                         rs.getString("message_key"),

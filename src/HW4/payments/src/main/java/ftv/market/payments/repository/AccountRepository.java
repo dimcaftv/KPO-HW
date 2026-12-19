@@ -1,6 +1,6 @@
 package ftv.market.payments.repository;
 
-import ftv.market.common.money.Money;
+import ftv.market.common.model.Money;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -37,10 +37,6 @@ public class AccountRepository {
         return rows.stream().findFirst();
     }
 
-    /**
-     * Atomic compare-and-swap debit: succeeds only when the account exists and
-     * has enough funds. Concurrent debits can never make the balance negative.
-     */
     public boolean debit(String userId, Money amount) {
         int updated = jdbc.update(
                 "UPDATE accounts SET balance = balance - ? WHERE user_id = ? AND balance >= ?",

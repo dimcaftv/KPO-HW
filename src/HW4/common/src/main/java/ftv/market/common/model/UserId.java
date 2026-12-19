@@ -1,4 +1,6 @@
-package ftv.market.common.user;
+package ftv.market.common.model;
+
+import ftv.market.common.exceptions.InvalidUserIdException;
 
 public record UserId(String value) {
 

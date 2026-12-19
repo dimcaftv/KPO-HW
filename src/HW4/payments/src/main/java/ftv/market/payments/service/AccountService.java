@@ -1,8 +1,8 @@
 package ftv.market.payments.service;
 
 import ftv.market.common.dto.AccountDto;
-import ftv.market.common.money.Money;
-import ftv.market.common.user.UserId;
+import ftv.market.common.model.Money;
+import ftv.market.common.model.UserId;
 import ftv.market.payments.repository.AccountRepository;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;

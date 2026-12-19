@@ -11,13 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Transactional Outbox relay (part 2): claims one pending row at a time with a
- * lease, publishes it to Kafka outside any database transaction and marks it
- * sent. Failed rows are released for retry without blocking the rest of the
- * outbox. If the process dies between the Kafka send and the DB update, the
- * lease expires and the message is sent again -- at-least-once delivery.
- */
+
 @Component
 public class OutboxRelay {
 

@@ -1,4 +1,4 @@
-package ftv.market.common.money;
+package ftv.market.common.exceptions;
 
 public class InvalidMoneyException extends IllegalArgumentException {
 

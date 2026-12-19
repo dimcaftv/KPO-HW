@@ -1,4 +1,4 @@
-package ftv.market.common.user;
+package ftv.market.common.exceptions;
 
 public class InvalidUserIdException extends IllegalArgumentException {
 
